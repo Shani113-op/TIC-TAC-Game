@@ -34,14 +34,14 @@ function SinglePlayer() {
   };
 
   // ✅ Fetch board for current game
-  const fetchBoard = async () => {
-    if (!gameId) return;
-    const res = await axios.get(`http://127.0.0.1:8000/sp/board/${gameId}`);
-    setBoard(res.data.board);
-    setCurrentPlayer(res.data.current_player);
-    setScoreboard(res.data.scoreboard || { X: 0, O: 0, Draw: 0 });
-    setMode(res.data.mode || "pvp");
-  };
+  // const fetchBoard = async () => {
+  //   if (!gameId) return;
+  //   const res = await axios.get(`http://127.0.0.1:8000/sp/board/${gameId}`);
+  //   setBoard(res.data.board);
+  //   setCurrentPlayer(res.data.current_player);
+  //   setScoreboard(res.data.scoreboard || { X: 0, O: 0, Draw: 0 });
+  //   setMode(res.data.mode || "pvp");
+  // };
 
   // ✅ Make a move
   const makeMove = async (index) => {
