@@ -17,9 +17,15 @@ function SinglePlayer() {
     startNewGame("pvp", "easy");
   }, []);
 
+  // --- Backend base URL (auto-switch between local and production) ---
+  const isLocal = window.location.hostname === "localhost";
+  const API_BASE_URL = isLocal
+    ? "http://127.0.0.1:8000"
+    : "https://tic-tac-game-s0n5.onrender.com";
+
   // ✅ Start new game (fetch game_id)
   const startNewGame = async (selectedMode = "pvp", aiLevel = "easy") => {
-    const res = await axios.post("http://127.0.0.1:8000/sp/new-game", {
+    const res = await axios.post(`${API_BASE_URL}/sp/new-game`, {
       mode: selectedMode,
       ai_level: aiLevel,
     });
@@ -36,7 +42,7 @@ function SinglePlayer() {
   // ✅ Fetch board for current game
   // const fetchBoard = async () => {
   //   if (!gameId) return;
-  //   const res = await axios.get(`http://127.0.0.1:8000/sp/board/${gameId}`);
+  //   const res = await axios.get(`${API_BASE_URL}/sp/board/${gameId}`);
   //   setBoard(res.data.board);
   //   setCurrentPlayer(res.data.current_player);
   //   setScoreboard(res.data.scoreboard || { X: 0, O: 0, Draw: 0 });
@@ -52,8 +58,8 @@ function SinglePlayer() {
     newBoard[index] = currentPlayer;
     setBoard(newBoard);
 
-    // Send to backend
-    const res = await axios.post("http://127.0.0.1:8000/sp/move", {
+    // --- Step 2: Send move to backend ---
+    const res = await axios.post(`${API_BASE_URL}/sp/move`, {
       position: index,
       game_id: gameId,
     });
@@ -68,12 +74,12 @@ function SinglePlayer() {
       setCurrentPlayer(res.data.current_player);
     }
 
-    // --- Step 2: If AI's turn, wait then play ---
+    // --- Step 3: If AI's turn, simulate delay then play ---
     if (mode !== "pvp" && res.data.current_player === "O") {
       setAiThinking(true);
 
       setTimeout(async () => {
-        const aiRes = await axios.post("http://127.0.0.1:8000/sp/move", {
+        const aiRes = await axios.post(`${API_BASE_URL}/sp/move`, {
           position: -1, // treat -1 as "AI auto move"
           game_id: gameId,
         });
@@ -89,14 +95,14 @@ function SinglePlayer() {
         }
 
         setAiThinking(false);
-      }, 1000); // AI "thinking"
+      }, 1000); // simulate AI "thinking"
     }
   };
 
   // ✅ Reset game but keep same scoreboard
   const resetGame = async (selectedMode = "pvp", aiLevel = "easy") => {
     if (!gameId) return;
-    const res = await axios.post(`http://127.0.0.1:8000/sp/reset/${gameId}`, {
+    const res = await axios.post(`${API_BASE_URL}/sp/reset/${gameId}`, {
       mode: selectedMode,
       ai_level: aiLevel,
     });
@@ -112,13 +118,14 @@ function SinglePlayer() {
   // ✅ Undo move
   const undoMove = async () => {
     if (!gameId) return;
-    const res = await axios.post(`http://127.0.0.1:8000/sp/undo/${gameId}`);
+    const res = await axios.post(`${API_BASE_URL}/sp/undo/${gameId}`);
     setBoard(res.data.board);
     setCurrentPlayer(res.data.current_player);
     setScoreboard(res.data.scoreboard || { X: 0, O: 0, Draw: 0 });
     setWinner(null);
     setWinningCells([]);
   };
+
 
   return (
     <div className="game">

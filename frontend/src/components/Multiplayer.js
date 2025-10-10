@@ -35,9 +35,13 @@ export default function Multiplayer() {
     }
   }, []);
 
+  // Define base API and WebSocket URLs
+  const API_BASE_URL = process.env.REACT_APP_BACKEND_URL || "http://127.0.0.1:8000";
+  const WS_BASE_URL = API_BASE_URL.replace("https://", "wss://").replace("http://", "ws://");
+
   // --- Create new game ---
   const createGame = async () => {
-    const res = await axios.post("http://127.0.0.1:8000/mp/new-multi-game");
+    const res = await axios.post(`${API_BASE_URL}/mp/new-multi-game`);
     connectToGame(res.data.game_id);
   };
 
@@ -50,7 +54,7 @@ export default function Multiplayer() {
   // --- Join using ID ---
   const joinGameFromLink = async (id) => {
     try {
-      await axios.get(`http://127.0.0.1:8000/mp/join-multi-game/${id}`);
+      await axios.get(`${API_BASE_URL}/mp/join-multi-game/${id}`);
       connectToGame(id);
     } catch {
       setPopupMessage("⚠️ Game not found!");
@@ -61,7 +65,7 @@ export default function Multiplayer() {
   // --- Connect WebSocket ---
   const connectToGame = (id) => {
     setGameId(id);
-    const socket = new WebSocket(`ws://127.0.0.1:8000/mp/ws/${id}`);
+    const socket = new WebSocket(`${WS_BASE_URL}/mp/ws/${id}`);
     socketRef.current = socket;
 
     socket.onmessage = (event) => {
@@ -122,10 +126,11 @@ export default function Multiplayer() {
 
   // --- Fetch leaderboard ---
   const fetchLeaderboard = async () => {
-    const res = await axios.get("http://127.0.0.1:8000/mp/leaderboard");
+    const res = await axios.get(`${API_BASE_URL}/mp/leaderboard`);
     setLeaderboard(res.data);
     setShowLeaderboard(true);
   };
+
 
   // --- Make a move ---
   const makeMove = (i) => {
